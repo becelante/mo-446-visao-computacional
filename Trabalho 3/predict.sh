@@ -6,3 +6,7 @@ cd "$(dirname "$0")"
 
 python predict.py --split test --out predicoes_teste.csv   # also writes predicoes_teste.metrics.json
 python score.py predicoes_teste.csv
+
+# Classical baseline (Etapa 2): same split, same metric
+python SIFT/predict.py --split test --out resultados_teste/sift.csv --workers ${WORKERS:-8}
+python score.py resultados_teste/sift.csv

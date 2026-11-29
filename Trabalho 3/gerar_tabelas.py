@@ -106,9 +106,18 @@ def metric_row(n, m):
             f"{f3(im['recall'])} & {f3(im['f1'])} & {f3(im['auc'])} & {f3(px['f1'])} & {f3(px['iou'])} & {f3(px['auc'])}")
 
 
+def sift_row(m):
+    """Classical baseline (SIFT/): binary masks, no probabilities, so no AUC and no pixel metrics."""
+    im = m["image"]
+    return (f"Baseline: SIFT & {f3(m['S'])} & {f3(m['localization_oF1'])} & {f3(im['accuracy'])} & "
+            f"{f3(im['precision'])} & {f3(im['recall'])} & {f3(im['f1'])} & -- & \\multicolumn{{3}}{{c}}{{--}}")
+
+
+sift_v, sift_t = (load(d / "sift.metrics.json") if (d / "sift.metrics.json").exists() else None for d in (V, T))
+
 HEAD = ("Modelo & $S$ & oF1 loc. & Acc & Prec & Rec & F1 & AUC & F1 & IoU & AUC \\\\\n"
         " & & & \\multicolumn{5}{c}{imagem} & \\multicolumn{3}{c}{pixel} \\\\\n\\midrule")
-rows = [HEAD] + [metric_row(n, mv[n]) for n in MAIN]
+rows = [HEAD] + ([sift_row(sift_v), "\\midrule"] if sift_v else []) + [metric_row(n, mv[n]) for n in MAIN]
 table("Validação (777 imagens), com o pós-processamento escolhido na própria validação. oF1 loc.: oF1 médio nas "
       "forjadas detectadas.", "tab:val", "lrrrrrrrrrr", rows)
 
@@ -140,12 +149,15 @@ table("Pós-processamento escolhido na validação e sensibilidade ao limiar (á
 mt = {n: load(T / f"{n}.metrics.json") for n in MAIN}
 bl = load(T / "baselines.json")["teste"]
 rows = [HEAD, f"Baseline: tudo autêntico & {f3(bl['all_authentic'])} & 0.000 & \\multicolumn{{8}}{{c}}{{--}}",
-        f"Baseline: imagem inteira forjada & {f3(bl['all_forged_full_image'])} & \\multicolumn{{9}}{{c}}{{--}}",
-        "\\midrule"] + [metric_row(n, mt[n]) for n in MAIN]
+        f"Baseline: imagem inteira forjada & {f3(bl['all_forged_full_image'])} & \\multicolumn{{9}}{{c}}{{--}}"] + \
+       ([sift_row(sift_t)] if sift_t else []) + ["\\midrule"] + [metric_row(n, mt[n]) for n in MAIN]
 table("Teste (778 imagens), rodado uma única vez por modelo. O modelo final, escolhido na validação, é o "
       "SegFormer-B2 + autocorrelação.", "tab:teste", "lrrrrrrrrrr", rows)
 
 rows = ["Modelo & TN & FP & FN & TP \\\\\n\\midrule"]
+if sift_t:
+    (tn, fp), (fn, tp) = sift_t["image"]["confusion_matrix"]
+    rows.append(f"Baseline: SIFT & {tn} & {fp} & {fn} & {tp}")
 for n in MAIN:
     (tn, fp), (fn, tp) = mt[n]["image"]["confusion_matrix"]
     rows.append(f"{NAMES[n]} & {tn} & {fp} & {fn} & {tp}")
@@ -178,9 +190,16 @@ for n in NAMES:
     c = (mt.get(n) or mv[n])["cost"]
     rows.append(f"{NAMES[n]} & {ta[n]['params_M']:.1f} M & {ta[n]['epochs']} & {ta[n]['best_epoch']} & "
                 f"{ta[n]['train_h']:.2f} & {c['inference_s_per_image']:.3f} & {c['total_s_per_image']:.3f}")
+sift_note = ""
+if sift_v and sift_t:
+    c = sift_t["cost"]
+    rows.append(f"Baseline: SIFT & -- & -- & -- & {sift_v['cost']['tune_wall_min'] / 60:.2f} & "
+                f"{c['inference_s_per_image']:.3f} & {c['total_s_per_image']:.3f}")
+    sift_note = (f" SIFT: só CPU ({c['hardware']}); o treino é a busca na validação; inferência em 1 núcleo por "
+                 f"imagem e total com {c['workers']} processos em paralelo.")
 table("Custo computacional. Treino (com validação a cada época) numa Quadro RTX 8000 (48 GB), 512$\\times$512, "
       "lote 4, FP16; inferência em FP32 numa RTX 3050 Laptop (6 GB), com pré-processamento e "
-      "interpolação para a resolução original. Total inclui pós-processamento e leitura das máscaras.",
+      "interpolação para a resolução original. Total inclui pós-processamento e leitura das máscaras." + sift_note,
       "tab:custo", "lrrrrrr", rows)
 
 Path("tabelas.tex").write_text("% gerado por gerar_tabelas.py -- precisa de \\usepackage{booktabs}\n\n" + "\n".join(out),

@@ -21,6 +21,7 @@ S é o escore oficial da competição (oF1 com casamento húngaro). As tabelas c
 |---|---|
 | `common/` | Dataset e split, perda, métricas (a métrica oficial em `recodai_f1.py`), treino, inferência e autocorrelação (`selfcorr.py`) |
 | `CNN/`, `ViT/` | Modelos e scripts de treino |
+| `SIFT/` | Baseline clássico: autocorrespondência SIFT (g2NN + RANSAC afim, como em Amerini et al., 2011), ajustado na validação |
 | `train.sh`, `tune.py` | Treino e ajuste do pós-processamento na validação |
 | `predict.sh`, `predict.py`, `score.py` | Predição (validação, teste ou pasta de imagens) e escore S de um CSV |
 | `eda.py`, `analise_erros.py` | Análise exploratória e análise de erros |
@@ -41,8 +42,8 @@ Todos os comandos rodam a partir desta pasta.
 
 ```bash
 python eda.py                                    # análise exploratória -> eda/
-bash train.sh vit vit_selfcorr cnn               # treina e ajusta o pós-processamento na validação
-bash predict.sh                                  # teste uma única vez, com o melhor modelo na validação
+bash train.sh vit vit_selfcorr cnn sift          # treina e ajusta o pós-processamento na validação
+bash predict.sh                                  # teste uma única vez: melhor modelo na validação e baseline SIFT
 
 # ablação: uma mudança por vez sobre o modelo com autocorrelação (também --no-flip, --no-supplemental)
 python ViT/train.py --self-corr --no-jpeg --out ablation/vit_no_jpeg && python tune.py --run-dir ablation/vit_no_jpeg
@@ -53,6 +54,8 @@ python predict.py --run-dir runs/vit_selfcorr --split test --out resultados_test
 python analise_erros.py resultados_teste/*.csv
 python tabela_resultados.py && python gerar_tabelas.py
 ```
+
+O baseline SIFT não tem pesos e roda só na CPU. O `SIFT/tune.py` escolhe os parâmetros na validação e grava `resultados_val/sift.metrics.json`; o `SIFT/predict.py` lê esse arquivo e gera `resultados_teste/sift.csv` e `sift.metrics.json`. O `python SIFT/test_sift.py` confere o método em cópias sintéticas, sem precisar dos dados.
 
 Os checkpoints ficam em `ViT/checkpoints`, `runs/vit_selfcorr`, `CNN/checkpoints` e `ablation/`. Eles não estão no repositório.
 
