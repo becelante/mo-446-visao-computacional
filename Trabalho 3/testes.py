@@ -3,6 +3,7 @@ Testes rápidos. Sem os dados: perda, pós-processamento, autocorrelação e o S
 baixados, também roda cada etapa em poucas imagens (1 época de 2 passos, numa pasta temporária), sem tocar nos
 resultados do repositório.
 """
+import json
 import tempfile
 from pathlib import Path
 
@@ -69,7 +70,8 @@ def test_sift():
     assert oF1_score(CopyMoveSIFT(forged).predict(**{**setting, "mirror": True}), gt) > 0.75
 
 def smoke_pipeline():
-    from pipeline import step_1_eda, step_2_baselines, step_3_train, step_4_tune, step_5_test, step_6_errors, step_7_tables, step_8_kaggle
+    from pipeline import (step_1_eda, step_2_baselines, step_3_train, step_4_tune, step_5_test, step_6_errors,
+                          step_7_tables, step_8_kaggle, step_9_extras)
     from pipeline.dataset import collect_samples, make_splits
     samples = collect_samples()
     train_s, val_s, test_s = make_splits(samples)
@@ -90,6 +92,11 @@ def smoke_pipeline():
         step_5_test.predict(run, test_s, tmp / f"{name}.csv")
         step_6_errors.write(tmp / f"{name}.csv")
         step_8_kaggle.export(run, tmp)
+    params = json.loads((tmp / "sift.metrics.json").read_text())["postproc"]
+    res = {"vit_selfcorr": step_9_extras.robustness_net(tmp / "vit_selfcorr", test_s[:2]),
+           "sift": step_9_extras.robustness_sift(test_s[:2], params, workers=2)}
+    step_9_extras.plot_robustness(res, tmp)
+    step_9_extras.maps(tmp / "vit_selfcorr", val_s, tmp)
     step_7_tables.run()
     print("arquivos gerados em", tmp)
 

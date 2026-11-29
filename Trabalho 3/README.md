@@ -36,6 +36,7 @@ bash predict.sh                            # Etapa 5: 5_teste.py e escore.py -> 
 uv run python 6_analise_erros.py           # -> resultados_*/<modelo>.erros.json
 uv run python 7_tabelas.py                 # -> relatorio/tabelas.tex
 uv run python 8_exportar_kaggle.py         # Etapa 6 -> kaggle/upload/
+uv run python 9_extras.py                  # extras: robustez e mapas do modelo -> extras/
 ```
 
 Modelos, hiperparâmetros, ablação e grades de ajuste ficam em [pipeline/config.py](pipeline/config.py). Cada passo pula o que já existe (um modelo treinado, um pós-processamento ajustado, uma predição no teste): apague o arquivo ou a pasta em `runs/` para refazer. Os pesos (`*.pt`) e os modelos exportados (`*.ts`) passam de 100 MB e ficam só no disco local.
@@ -44,15 +45,16 @@ Modelos, hiperparâmetros, ablação e grades de ajuste ficam em [pipeline/confi
 
 | Caminho | Conteúdo |
 |---|---|
-| `1_analise_exploratoria.py` ... `8_exportar_kaggle.py` | Um script por etapa; cada um chama o `pipeline/step_*` de mesmo número |
+| `1_analise_exploratoria.py` ... `9_extras.py` | Um script por etapa; cada um chama o `pipeline/step_*` de mesmo número |
 | `escore.py` | S do `predicoes_teste.csv` com a métrica oficial |
 | `testes.py` | Testes rápidos e cada etapa rodada em poucas imagens |
 | `pipeline/config.py` | Caminhos, partição, modelos, treino, ablação e grades |
-| `pipeline/step_*.py` | As etapas: análise exploratória, baselines, treino, ajuste, teste, erros, tabelas e Kaggle |
+| `pipeline/step_*.py` | As etapas: análise exploratória, baselines, treino, ajuste, teste, erros, tabelas, Kaggle e extras |
 | `pipeline/` (demais) | Dados e partição, métrica oficial (`recodai_f1.py`), pós-processamento, perda, redes, autocorrelação e SIFT |
 | `splits/` | Partições 70/15/15, agrupadas por `case_id`, estratificadas pela classe, semente 42 |
 | `runs/` | Configuração, curva de treino e ajuste de cada modelo |
 | `resultados_val/`, `resultados_teste/` | Predições, métricas, análise de erros e baselines |
+| `extras/` | Robustez a JPEG, redução e ruído (validação) e mapas do que o modelo final aprendeu |
 | `relatorio/tabelas.tex` | Tabelas do relatório em LaTeX, geradas pelo `7_tabelas.py` |
 | `kaggle/submissao.ipynb` | Notebook de submissão |
 

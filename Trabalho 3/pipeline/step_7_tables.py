@@ -208,6 +208,17 @@ def run():
           "interpolação para a resolução original. Total inclui pós-processamento e leitura das máscaras." + sift_note,
           "tab:custo", "lrrrrrr", rows)
 
+    if (config.EXTRAS / "robustez.json").exists():
+        rob = load(config.EXTRAS / "robustez.json")
+        names = {"original": "Original", "jpeg": "JPEG, qualidade", "escala": "Redução, fator", "ruido": "Ruído, $\\sigma$"}
+        models = list(rob)
+        rows = ["Perturbação & " + " & ".join(NAMES.get(m, "Baseline: SIFT") for m in models) + " \\\\\n\\midrule"]
+        for k in rob[models[0]]:
+            kind, _, value = k.partition("_")
+            rows.append(f"{names[kind]} {value}".strip() + " & " + " & ".join(f3(rob[m][k]["S"]) for m in models))
+        table("Robustez na validação: $S$ com a imagem perturbada, sem reajustar o pós-processamento.",
+              "tab:robustez", "l" + "r" * len(models), rows)
+
     config.TABLES.write_text("% gerado por 7_tabelas.py -- precisa de \\usepackage{booktabs}\n\n" + "\n".join(out),
                                    encoding="utf8")
     print("\n".join(out))

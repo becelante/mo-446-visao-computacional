@@ -39,16 +39,19 @@ def best_run():
         raise FileNotFoundError(f"nenhum postproc.json em {config.RUNS}: rode o 4_ajuste_validacao.py antes")
     return max(runs)[1]
 
+_transforms = get_transforms()
+
 @torch.no_grad()
+def prob_map(model, img_rgb):
+    h, w = img_rgb.shape[:2]
+    logit = model(torch.from_numpy(_transforms(image=img_rgb)["image"].transpose(2, 0, 1))[None].to(device()))
+    assert torch.isfinite(logit).all(), "saída não finita"
+    return F.interpolate(logit, (h, w), mode="bilinear", align_corners=False)[0, 0].sigmoid()
+
 def predict_probs(model, img_paths):
-    tf, dev = get_transforms(), device()
     for p in img_paths:
         t0 = time.perf_counter()
-        img = cv2.cvtColor(cv2.imread(str(p), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
-        h, w = img.shape[:2]
-        logit = model(torch.from_numpy(tf(image=img)["image"].transpose(2, 0, 1))[None].to(dev))
-        assert torch.isfinite(logit).all(), f"saída não finita em {p}"
-        prob = F.interpolate(logit, (h, w), mode="bilinear", align_corners=False)[0, 0].sigmoid()
-        if dev == "cuda":
+        prob = prob_map(model, cv2.cvtColor(cv2.imread(str(p), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB))
+        if device() == "cuda":
             torch.cuda.synchronize()
         yield p, prob, time.perf_counter() - t0

@@ -49,6 +49,11 @@ SIFT_GRID = {
 
 KAGGLE_MODELS = ("vit", "vit_selfcorr")
 
+EXTRAS = ROOT / "extras"
+PERTURBATIONS = (("original", None), ("jpeg", 90), ("jpeg", 70), ("jpeg", 50), ("escala", 0.75), ("escala", 0.5),
+                 ("ruido", 5), ("ruido", 10), ("ruido", 20))
+VISUALIZED = 6
+
 def run_dir(name):
     return RUNS / name if name in MODELS else RUNS / "ablacao" / name
 

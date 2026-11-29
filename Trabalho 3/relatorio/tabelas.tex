@@ -221,3 +221,25 @@ Baseline: SIFT & -- & -- & -- & 0.30 & 1.065 & 0.054 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Robustez na validação: $S$ com a imagem perturbada, sem reajustar o pós-processamento.}
+\label{tab:robustez}
+\begin{tabular}{lrr}
+\toprule
+Perturbação & SegFormer-B2 + autocorr. & Baseline: SIFT \\
+\midrule
+Original & 0.763 & 0.605 \\
+JPEG, qualidade 90 & 0.751 & 0.579 \\
+JPEG, qualidade 70 & 0.733 & 0.552 \\
+JPEG, qualidade 50 & 0.700 & 0.538 \\
+Redução, fator 0.75 & 0.743 & 0.586 \\
+Redução, fator 0.5 & 0.725 & 0.542 \\
+Ruído, $\sigma$ 5 & 0.702 & 0.541 \\
+Ruído, $\sigma$ 10 & 0.642 & 0.527 \\
+Ruído, $\sigma$ 20 & 0.583 & 0.503 \\
+\bottomrule
+\end{tabular}
+\end{table}

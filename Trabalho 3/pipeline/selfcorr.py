@@ -16,12 +16,14 @@ class SelfCorrelation(nn.Module):
         nn.init.zeros_(self.out[-1].weight)
         nn.init.zeros_(self.out[-1].bias)
 
-    def forward(self, f):
+    def similarity(self, f):
         b, _, h, w = f.shape
         q = F.normalize(self.embed(f).flatten(2), dim=1)
         s = q.transpose(1, 2) @ q
         y, x = torch.meshgrid(torch.arange(h, device=f.device), torch.arange(w, device=f.device), indexing="ij")
         y, x = y.flatten(), x.flatten()
         near = ((y[:, None] - y).abs() <= self.radius) & ((x[:, None] - x).abs() <= self.radius)
-        top = s.masked_fill(near, -1).topk(self.k, dim=-1).values
-        return f + self.out(top.transpose(1, 2).reshape(b, self.k, h, w))
+        return s.masked_fill(near, -1).topk(self.k, dim=-1).values.transpose(1, 2).reshape(b, self.k, h, w)
+
+    def forward(self, f):
+        return f + self.out(self.similarity(f))
