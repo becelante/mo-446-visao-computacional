@@ -25,11 +25,11 @@ uv run python extras.py         # opcional: ângulo entre paredes, casos difíce
 
 ## Trabalho 3: Detecção de cópia-colagem em imagens científicas
 
-Segmentação de regiões duplicadas na competição [Recod.ai/LUC](https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection). O SegFormer-B2 com autocorrelação teve S = 0,763 no teste. Instruções e resultados no [README do Trabalho 3](Trabalho%203/README.md):
+Baixe os dados da [competição no Kaggle](https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection) para `recodai-luc-scientific-image-forgery-detection/` e rode (detalhes e resultados no [README do Trabalho 3](Trabalho%203/README.md)):
 
 ```bash
-cd "Trabalho 3"
-pip install -r requirements.txt
-bash train.sh vit vit_selfcorr cnn
-python predict.py --run-dir runs/vit_selfcorr --split test --out resultados_teste/vit_selfcorr.csv
+uv sync
+uv run python 1_analise_exploratoria.py   # Etapa 1: análise exploratória -> eda/
+bash train.sh                             # Etapas 2 a 4: baseline SIFT, redes e ablação na validação -> runs/
+bash predict.sh                           # Etapa 5: teste, uma única vez -> predicoes_teste.csv
 ```

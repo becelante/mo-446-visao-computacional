@@ -1,10 +1,4 @@
 {
-  "val": {
-    "all_authentic": 0.4594594594594595,
-    "all_forged_full_image": 0.04540872240060174
-  },
-  "teste": {
-    "all_authentic": 0.4588688946015424,
-    "all_forged_full_image": 0.045606741972152
-  }
+  "all_authentic": 0.4588688946015424,
+  "all_forged_full_image": 0.045606741972152
 }

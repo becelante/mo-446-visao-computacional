@@ -1,13 +1,7 @@
-# Dados da competição (Kaggle) e tudo que o treino e a predição geram
+# Dados da competição (baixados do Kaggle, ~14 GB)
 recodai-luc-scientific-image-forgery-detection/
-CNN/checkpoints/
-ViT/checkpoints/
-runs/
-ablation/
-kaggle/upload/
-resultados_val/*.csv
-resultados_teste/*.csv
-!resultados_val/*.por_imagem.csv
-!resultados_teste/*.por_imagem.csv
+
+# Pesos treinados e modelos exportados: 110 a 240 MB cada, acima do limite de 100 MB do GitHub.
+# Ficam só no disco local; o resto de runs/ (args, curvas de treino e ajuste) vai para o repositório
 *.pt
 *.ts

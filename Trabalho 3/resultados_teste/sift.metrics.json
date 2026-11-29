@@ -1,0 +1,36 @@
+{
+  "S": 0.5945410615338854,
+  "baseline_authentic_S": 0.4588688946015424,
+  "localization_oF1": 0.6541594430376503,
+  "image": {
+    "accuracy": 0.6696658097686375,
+    "precision": 0.9712643678160919,
+    "recall": 0.4014251781472684,
+    "f1": 0.5680672268907563,
+    "iou": 0.3967136150234742,
+    "confusion_matrix": [
+      [
+        352,
+        5
+      ],
+      [
+        252,
+        169
+      ]
+    ]
+  },
+  "postproc": {
+    "ratio": 0.4,
+    "mirror": false,
+    "min_inliers": 4,
+    "mask": "dense",
+    "instances": "single"
+  },
+  "cost": {
+    "images": 778,
+    "inference_s_per_image": 1.0647284045892456,
+    "total_s_per_image": 0.053921925071579016,
+    "workers": 24,
+    "hardware": "Intel(R) Core(TM) i7-14700HX"
+  }
+}
