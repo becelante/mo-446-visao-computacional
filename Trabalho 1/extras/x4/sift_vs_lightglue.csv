@@ -1,0 +1,3 @@
+metodo,inliers,erro_reproj_px,tempo_s
+SIFT + ratio test (CPU),1516.517,2.017,0.961
+SuperPoint + LightGlue (GPU),2683.467,3.472,0.581
