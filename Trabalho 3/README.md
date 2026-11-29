@@ -13,7 +13,7 @@ Segmentação de regiões duplicadas para a competição [Recod.ai/LUC](https://
 | SegFormer-B2 | 0,738 | 0,731 | 0,109 / 0,132 |
 | **SegFormer-B2 + autocorrelação** | **0,763** | **0,763** | **0,249 / 0,200** |
 
-S é o escore oficial da competição (oF1 com casamento húngaro). As tabelas completas estão em [RESULTADOS.md](RESULTADOS.md) (métricas de imagem e pixel, ablação, limiares, análise de erros e custo) e em [tabelas.tex](tabelas.tex), em LaTeX. A análise exploratória está em [eda/](eda).
+S é o escore oficial da competição (oF1 com casamento húngaro). As tabelas completas estão em [tabelas.tex](tabelas.tex), em LaTeX: métricas de imagem e pixel, ablação, limiares, análise de erros e custo. A análise exploratória está em [eda/](eda). As predições do modelo final no teste estão em [predicoes_teste.csv](predicoes_teste.csv), e `python score.py predicoes_teste.csv` calcula o S com a métrica oficial.
 
 ## Estrutura
 
@@ -21,12 +21,11 @@ S é o escore oficial da competição (oF1 com casamento húngaro). As tabelas c
 |---|---|
 | `common/` | Dataset e split, perda, métricas (a métrica oficial em `recodai_f1.py`), treino, inferência e autocorrelação (`selfcorr.py`) |
 | `CNN/`, `ViT/` | Modelos e scripts de treino |
-| `train.sh`, `ablation.sh`, `tune.py` | Treino, ablação e ajuste do pós-processamento na validação |
-| `predict.py`, `score.py` | Predição (validação, teste ou pasta de imagens) e escore S de um CSV |
+| `train.sh`, `tune.py` | Treino e ajuste do pós-processamento na validação |
+| `predict.sh`, `predict.py`, `score.py` | Predição (validação, teste ou pasta de imagens) e escore S de um CSV |
 | `eda.py`, `analise_erros.py` | Análise exploratória e análise de erros |
 | `tabela_resultados.py`, `gerar_tabelas.py` | Tabelas em Markdown e em LaTeX |
 | `export_kaggle.py`, `kaggle/` | Exportação para TorchScript e notebooks de submissão |
-| `slurm/` | Jobs do cluster (partição rtx8000) |
 | `splits/` | Partições 70/15/15, agrupadas por `case_id`, com semente 42 |
 
 ## Como rodar
@@ -38,14 +37,18 @@ kaggle competitions download -c recodai-luc-scientific-image-forgery-detection &
 pip install -r requirements.txt
 ```
 
-Todos os comandos rodam a partir desta pasta. No cluster, use `sbatch slurm/<job>.sh`; os jobs têm os mesmos nomes dos passos abaixo.
+Todos os comandos rodam a partir desta pasta.
 
 ```bash
 python eda.py                                    # análise exploratória -> eda/
 bash train.sh vit vit_selfcorr cnn               # treina e ajusta o pós-processamento na validação
-bash ablation.sh no_jpeg bce_only                # ablação do modelo com autocorrelação
+bash predict.sh                                  # teste uma única vez, com o melhor modelo na validação
 
-# validação e teste (o teste roda uma única vez, no fim)
+# ablação: uma mudança por vez sobre o modelo com autocorrelação (também --no-flip, --no-supplemental)
+python ViT/train.py --self-corr --no-jpeg --out ablation/vit_no_jpeg && python tune.py --run-dir ablation/vit_no_jpeg
+python ViT/train.py --self-corr --dice-weight 0 --out ablation/vit_bce_only && python tune.py --run-dir ablation/vit_bce_only
+
+# teste de um modelo específico e análise de erros
 python predict.py --run-dir runs/vit_selfcorr --split test --out resultados_teste/vit_selfcorr.csv
 python analise_erros.py resultados_teste/*.csv
 python tabela_resultados.py && python gerar_tabelas.py

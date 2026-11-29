@@ -9,7 +9,5 @@ resultados_val/*.csv
 resultados_teste/*.csv
 !resultados_val/*.por_imagem.csv
 !resultados_teste/*.por_imagem.csv
-predicoes_*.csv
-predicoes_*.metrics.json
 *.pt
 *.ts
